@@ -258,9 +258,7 @@ function renderCabecera() {
   $('hoy-texto').textContent = fechaLarga(hoy());
   $('perfil-nombre').textContent = nombre || 'Añade tu nombre';
   $('avatar').textContent = iniciales(nombre);
-  $('bienvenida-titulo').innerHTML = nombre
-    ? `Bienvenido, <span class="oro">${escapar(nombre)}.</span>`
-    : 'Bienvenido<span class="oro">.</span>';
+  $('bienvenida-titulo').textContent = nombre ? `Hola, ${nombre}` : 'Hola';
 }
 
 function abrirDialogoNombre() {
@@ -817,7 +815,7 @@ $('input-importar').addEventListener('change', async e => {
     datos = JSON.parse(await file.text());
     if (!datos || !Array.isArray(datos.movimientos)) throw new Error('formato');
   } catch (err) {
-    alert('Ese archivo no parece un respaldo del libro de caja.');
+    alert('Ese archivo no parece un respaldo de Cofre.');
     return;
   }
   if (!confirm('Esto reemplazará los datos actuales de este navegador. ¿Continuar?')) return;
@@ -855,48 +853,6 @@ function restaurar(copia) {
   estado = normalizar(JSON.parse(copia));
   guardar();
   renderTodo();
-}
-
-/* ---------- Fondo: skyline nocturno de silueta corporativa ---------- */
-
-// Generador determinista (misma ciudad en cada carga)
-function generadorAleatorio(semilla) {
-  let s = semilla >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-function construirCiudad() {
-  const c = $('fondo');
-  if (!c) return;
-  const azar = generadorAleatorio(42);
-  const W = 1600;
-  const H = 520;
-  let edificios = '';
-  let ventanas = '';
-  let x = -10;
-  while (x < W) {
-    const w = 46 + azar() * 90;
-    const h = 130 + azar() * 300;
-    const y = H - h;
-    edificios += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`;
-    for (let wy = y + 16; wy < H - 14; wy += 17) {
-      for (let wx = x + 10; wx < x + w - 12; wx += 13) {
-        if (azar() < 0.22) {
-          const o = (0.25 + azar() * 0.55).toFixed(2);
-          const retraso = (-azar() * 9).toFixed(2);
-          ventanas += `<rect class="luz" style="--o:${o};animation-delay:${retraso}s" x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="5" height="7"/>`;
-        }
-      }
-    }
-    x += w + azar() * 6;
-  }
-  c.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
-    <g class="edificios">${edificios}</g>
-    <g class="ventanas">${ventanas}</g>
-  </svg>`;
 }
 
 /* ---------- Eventos ---------- */
@@ -989,5 +945,4 @@ document.addEventListener('keydown', e => {
 
 // Arranque
 materializarRecurrentes();
-construirCiudad();
 renderTodo();

@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1322">
+  <meta name="theme-color" content="#0b0b0f">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Caja">
+  <meta name="apple-mobile-web-app-title" content="Cofre">
+  <title>Cofre · tu dinero</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icono-192.png">
   <link rel="apple-touch-icon" href="icono-192.png">
-  <title>Libro de caja</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 
-<!-- Iconos (solo donde aportan: franja de indicadores y objetivo) -->
+<!-- Iconos: solo donde aportan -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H18v3"/><rect x="3" y="8.5" width="18" height="12" rx="2.5"/><circle cx="16.5" cy="14.5" r="1.2"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></symbol>
@@ -27,18 +27,18 @@
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
 </svg>
 
-<div id="fondo" aria-hidden="true"></div>
+<div class="fondo" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div class="app">
 
-  <header class="barra-sup">
-    <button class="perfil" id="btn-perfil" type="button" aria-label="Editar tu nombre">
-      <span class="avatar" id="avatar">+</span>
-      <span class="perfil-texto">
-        <small>Tu libro de caja</small>
-        <strong id="perfil-nombre">Añade tu nombre</strong>
-      </span>
-    </button>
+  <header class="barra">
+    <div class="marca">
+      <span class="sello">C</span>
+      <div>
+        <strong>Cofre</strong>
+        <small>tu dinero, a la vista</small>
+      </div>
+    </div>
 
     <nav class="tabs" aria-label="Secciones">
       <button class="tab activa" data-vista="panel">Panel</button>
@@ -47,58 +47,58 @@
       <button class="tab" data-vista="resumen">Resumen</button>
     </nav>
 
-    <div class="acciones-sup">
+    <div class="acciones">
       <button id="btn-nuevo" class="btn-primario">+ Movimiento</button>
-      <button id="btn-ajustes" class="btn-secundario" aria-label="Ajustes">Ajustes</button>
+      <button id="btn-ajustes" class="btn-ghost" aria-label="Ajustes">Ajustes</button>
+      <button class="perfil" id="btn-perfil" type="button" aria-label="Editar tu nombre">
+        <span class="avatar" id="avatar">+</span>
+        <span id="perfil-nombre">Añade tu nombre</span>
+      </button>
     </div>
   </header>
 
   <main class="contenido">
 
+    <div class="saludo">
+      <span id="hoy-texto" class="fecha-txt"></span>
+      <h2 id="bienvenida-titulo">Hola</h2>
+    </div>
+
     <!-- PANEL -->
     <section id="v-panel" class="vista">
-      <header class="bienvenida">
-        <div class="bienvenida-texto-bloque">
-          <p class="eyebrow">Panel de hoy <span class="guion">—</span> <span id="hoy-texto"></span></p>
-          <h1 id="bienvenida-titulo">Bienvenido<span class="oro">.</span></h1>
-          <p class="lead">Esta es tu situación financiera de hoy: cuánto tienes, cuánto entró y cuánto salió.</p>
-        </div>
-        <ul class="hero-lista" aria-label="Lo que ves aquí">
-          <li>Capital<span>al día</span></li>
-          <li>Ingresos<span>y gastos</span></li>
-          <li>Objetivos<span>que se recalculan</span></li>
-        </ul>
-      </header>
-      <!-- Franja de indicadores: capital y los tres números del mes -->
-      <div class="franja" aria-label="Resumen">
-        <div class="franja-celda franja-capital">
-          <span class="franja-icono oro"><svg class="ico"><use href="#i-wallet"/></svg></span>
-          <div>
-            <span class="etiqueta-sup">Capital total</span>
-            <div class="capital-fila">
-              <strong id="capital-num" class="capital-num">$0</strong>
-              <span id="capital-delta" class="delta"></span>
-            </div>
+      <div class="bento">
+
+        <article class="card capital">
+          <p class="etiqueta">Capital total</p>
+          <div class="capital-fila">
+            <strong id="capital-num" class="capital-num">$0</strong>
+            <span id="capital-delta" class="delta"></span>
+          </div>
+          <p id="capital-texto" class="texto-capital"></p>
+        </article>
+
+        <div class="stats">
+          <div class="card stat ing">
+            <span class="stat-ico"><svg class="ico"><use href="#i-up"/></svg></span>
+            <p>Ingresos del mes</p>
+            <strong id="kpi-ing" class="verde"></strong>
+            <small id="kpi-ing-cmp"></small>
+          </div>
+          <div class="card stat gas">
+            <span class="stat-ico"><svg class="ico"><use href="#i-down"/></svg></span>
+            <p>Gastos del mes</p>
+            <strong id="kpi-gas" class="rojo"></strong>
+            <small id="kpi-gas-cmp"></small>
+          </div>
+          <div class="card stat neto">
+            <span class="stat-ico"><svg class="ico"><use href="#i-equal"/></svg></span>
+            <p>Neto del mes</p>
+            <strong id="kpi-neto"></strong>
+            <small id="kpi-neto-cmp"></small>
           </div>
         </div>
-        <div class="franja-celda">
-          <span class="franja-icono verde"><svg class="ico"><use href="#i-up"/></svg></span>
-          <div><span>Ingresos del mes</span><strong id="kpi-ing" class="verde"></strong><small id="kpi-ing-cmp"></small></div>
-        </div>
-        <div class="franja-celda">
-          <span class="franja-icono rojo"><svg class="ico"><use href="#i-down"/></svg></span>
-          <div><span>Gastos del mes</span><strong id="kpi-gas" class="rojo"></strong><small id="kpi-gas-cmp"></small></div>
-        </div>
-        <div class="franja-celda">
-          <span class="franja-icono"><svg class="ico"><use href="#i-equal"/></svg></span>
-          <div><span>Neto del mes</span><strong id="kpi-neto"></strong><small id="kpi-neto-cmp"></small></div>
-        </div>
-      </div>
-      <p id="capital-texto" class="texto-franja"></p>
 
-      <!-- Rejilla de tarjetas -->
-      <div class="rejilla-panel">
-        <div class="tarjeta grafica-grande">
+        <div class="card grafica">
           <div class="cab-tarjeta">
             <h2>Evolución del capital</h2>
             <select id="rango-grafica" class="selector">
@@ -110,8 +110,9 @@
           <div class="lienzo-grafica"><canvas id="grafica-capital"></canvas></div>
           <p id="aviso-grafica" class="nota-chica" hidden>No se pudo cargar la librería de gráficas. Revisa tu conexión.</p>
         </div>
-        <div class="tarjeta destacada" id="tarjeta-objetivo"></div>
-        <div class="tarjeta" id="tarjeta-recientes"></div>
+
+        <div class="card destacada" id="tarjeta-objetivo"></div>
+        <div class="card" id="tarjeta-recientes"></div>
       </div>
     </section>
 
@@ -122,7 +123,7 @@
           <button id="cal-ant" class="flecha" aria-label="Mes anterior">←</button>
           <h2 id="cal-titulo"></h2>
           <button id="cal-sig" class="flecha" aria-label="Mes siguiente">→</button>
-          <button id="cal-hoy" class="btn-secundario">Hoy</button>
+          <button id="cal-hoy" class="btn-ghost">Hoy</button>
         </div>
         <div class="leyenda">
           <span><i class="punto verde-sol"></i>Neto positivo</span>
@@ -140,15 +141,15 @@
           <button id="sem-ant" class="flecha" aria-label="Semana anterior">←</button>
           <h2 id="sem-titulo"></h2>
           <button id="sem-sig" class="flecha" aria-label="Semana siguiente">→</button>
-          <button id="sem-hoy" class="btn-secundario">Esta semana</button>
+          <button id="sem-hoy" class="btn-ghost">Esta semana</button>
         </div>
       </div>
       <div class="grid-dos">
-        <div class="tarjeta" id="sem-resumen"></div>
-        <div class="tarjeta" id="sem-objetivos"></div>
+        <div class="card" id="sem-resumen"></div>
+        <div class="card" id="sem-objetivos"></div>
       </div>
-      <div class="tarjeta">
-        <div class="cab-tarjeta"><h2>Calor del gasto</h2><span class="nota-chica">Se enrojece al acercarte al límite semanal</span></div>
+      <div class="card">
+        <div class="cab-tarjeta"><h2>Calor del gasto</h2><span class="nota-chica">Se enciende al acercarte al límite semanal</span></div>
         <div id="sem-calor" class="calor"></div>
       </div>
     </section>
@@ -166,14 +167,14 @@
           <button id="res-sig" class="flecha" aria-label="Siguiente">→</button>
         </div>
       </div>
-      <div class="tarjeta"><div id="res-comparativa" class="comparativa"></div></div>
+      <div class="card"><div id="res-comparativa" class="comparativa"></div></div>
       <div class="grid-dos">
-        <div class="tarjeta">
+        <div class="card">
           <div class="cab-tarjeta"><h2>Gastos por categoría</h2></div>
           <div class="lienzo-pastel"><canvas id="pastel-gastos"></canvas></div>
           <ul id="lista-gastos" class="lista-cats"></ul>
         </div>
-        <div class="tarjeta">
+        <div class="card">
           <div class="cab-tarjeta"><h2>Ingresos por fuente</h2></div>
           <div class="lienzo-pastel"><canvas id="pastel-ingresos"></canvas></div>
           <ul id="lista-ingresos" class="lista-cats"></ul>
@@ -217,7 +218,7 @@
     </label>
     <div class="acciones">
       <span class="espacio"></span>
-      <button type="button" class="btn-secundario" id="mov-cancelar">Cancelar</button>
+      <button type="button" class="btn-ghost" id="mov-cancelar">Cancelar</button>
       <button type="submit" class="btn-primario">Guardar</button>
     </div>
   </form>
@@ -233,7 +234,7 @@
     <p class="nota-chica">Solo se usa para saludarte. Se guarda en este navegador.</p>
     <div class="acciones">
       <span class="espacio"></span>
-      <button type="button" class="btn-secundario" id="nom-cancelar">Cancelar</button>
+      <button type="button" class="btn-ghost" id="nom-cancelar">Cancelar</button>
       <button type="submit" class="btn-primario">Guardar</button>
     </div>
   </form>
@@ -258,9 +259,9 @@
       <input name="catGasto" maxlength="200">
     </label>
     <div class="acciones">
-      <button type="button" class="btn-secundario" id="aj-exportar-csv">Exportar CSV</button>
+      <button type="button" class="btn-ghost" id="aj-exportar-csv">Exportar CSV</button>
       <span class="espacio"></span>
-      <button type="button" class="btn-secundario" id="aj-cancelar">Cancelar</button>
+      <button type="button" class="btn-ghost" id="aj-cancelar">Cancelar</button>
       <button type="submit" class="btn-primario">Guardar</button>
     </div>
   </form>
@@ -277,7 +278,7 @@
 
 <script src="app.js"></script>
 <script>
-  // Permite usar el libro sin conexión y recibir versiones nuevas
+  // Permite usar la app sin conexión y recibir versiones nuevas
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
