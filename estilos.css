@@ -668,6 +668,105 @@ form label.check input { width: auto; }
   cursor: pointer;
 }
 
+/* ---------- Botón de capital ---------- */
+.btn-capital {
+  margin-top: 16px;
+  align-self: flex-start;
+  background: var(--bg);
+  color: var(--lima);
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: 800 0.88rem var(--sans);
+  cursor: pointer;
+}
+.btn-capital:hover { transform: translateY(-1px); }
+.aviso-capital { line-height: 1.5; }
+
+/* ---------- Calendario con vida ---------- */
+.calendario-marco {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 28px;
+  background:
+    radial-gradient(520px 280px at 0% 0%, rgba(157, 140, 255, 0.3), transparent 70%),
+    radial-gradient(480px 260px at 100% 100%, rgba(215, 255, 63, 0.16), transparent 70%),
+    linear-gradient(160deg, #1b1632, #101018 70%);
+  border: 1.5px solid rgba(157, 140, 255, 0.32);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.cal-resumen { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sub);
+  font: 600 0.8rem var(--sans);
+}
+.chip b { font: 800 0.85rem var(--mono); color: var(--txt); }
+.chip.ing { background: rgba(63, 240, 176, 0.16); }
+.chip.ing b { color: var(--menta); }
+.chip.gas { background: rgba(255, 106, 77, 0.16); }
+.chip.gas b { color: var(--coral); }
+.calendario-marco .cabeza-dias span { color: var(--lima); font-weight: 800; letter-spacing: 0.04em; }
+.calendario-marco .rejilla-cal { gap: 10px; }
+
+.dia-cal {
+  position: relative;
+  min-height: 98px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1.5px dashed rgba(255, 255, 255, 0.14);
+  animation: entrar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.2s;
+}
+.dia-cal:not(.vacio):hover {
+  transform: translateY(-3px) scale(1.02);
+  border-style: solid;
+  border-color: var(--lima);
+}
+/* Sábado y domingo: un punto violeta en la esquina */
+.dia-cal:nth-child(7n)::after,
+.dia-cal:nth-child(7n + 6)::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--violeta);
+}
+.dia-cal.pos {
+  background: linear-gradient(155deg, rgba(63, 240, 176, 0.42), rgba(63, 240, 176, 0.08) 75%);
+  border: 1.5px solid rgba(63, 240, 176, 0.6);
+}
+.dia-cal.neg {
+  background: linear-gradient(155deg, rgba(255, 106, 77, 0.42), rgba(255, 106, 77, 0.08) 75%);
+  border: 1.5px solid rgba(255, 106, 77, 0.65);
+}
+.dia-cal.hoy {
+  border: 1.5px solid var(--lima);
+  box-shadow: 0 0 0 2px var(--lima), 0 0 26px rgba(215, 255, 63, 0.35);
+}
+.dia-cal .num { font: 800 0.9rem var(--mono); color: var(--txt); }
+.dia-cal .neto { font: 800 0.95rem var(--mono); color: var(--txt); white-space: nowrap; }
+.dia-cal .ref { font: 500 0.7rem var(--mono); color: rgba(255, 255, 255, 0.72); white-space: nowrap; }
+.dia-cal .neto.pos,
+.dia-cal .neto.neg { color: var(--txt); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .barra { position: static; }
@@ -711,7 +810,11 @@ form label.check input { width: auto; }
   .lienzo-grafica { height: 240px; }
   .saludo h2 { font-size: 1.35rem; }
 
-  .dia-cal { min-height: 64px; padding: 6px; }
+  .calendario-marco { padding: 12px; border-radius: 22px; }
+  .dia-cal { min-height: 66px; padding: 6px; border-radius: 14px; }
+  .dia-cal .neto { font-size: 0.74rem; letter-spacing: -0.02em; }
+  .dia-cal .num { font-size: 0.8rem; }
+  .dia-cal:nth-child(7n)::after, .dia-cal:nth-child(7n + 6)::after { top: 6px; right: 6px; width: 5px; height: 5px; }
   .dia-cal .ref { display: none; }
   .cabeza-dias, .rejilla-cal { gap: 5px; }
   .calor { grid-template-columns: repeat(2, minmax(0, 1fr)); }

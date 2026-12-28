@@ -75,6 +75,7 @@
             <span id="capital-delta" class="delta"></span>
           </div>
           <p id="capital-texto" class="texto-capital"></p>
+          <button class="btn-capital" id="btn-capital" type="button">Editar capital total</button>
         </article>
 
         <div class="stats">
@@ -130,8 +131,11 @@
           <span><i class="punto rojo-sol"></i>Neto negativo</span>
         </div>
       </div>
-      <div class="cabeza-dias"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-      <div id="cal-rejilla" class="rejilla-cal"></div>
+      <div class="calendario-marco">
+        <div id="cal-resumen" class="cal-resumen"></div>
+        <div class="cabeza-dias"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div id="cal-rejilla" class="rejilla-cal"></div>
+      </div>
     </section>
 
     <!-- SEMANA -->
@@ -219,6 +223,27 @@
     <div class="acciones">
       <span class="espacio"></span>
       <button type="button" class="btn-ghost" id="mov-cancelar">Cancelar</button>
+      <button type="submit" class="btn-primario">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Editar capital total (no cuenta como ingreso) -->
+<dialog id="dialogo-capital">
+  <form id="form-capital">
+    <h2>Editar capital total</h2>
+    <p class="nota-chica aviso-capital">Esto no cuenta como ingreso ni como gasto. Solo fija cuánto tienes en la fecha que elijas, así tus comparaciones de semana y mes no se alteran.</p>
+    <div class="fila" style="margin-top:14px">
+      <label>Capital total que tienes
+        <input name="total" type="number" step="0.01" required placeholder="0.00">
+      </label>
+      <label>Fecha de referencia
+        <input name="fecha" type="date" required>
+      </label>
+    </div>
+    <div class="acciones">
+      <span class="espacio"></span>
+      <button type="button" class="btn-ghost" id="cap-cancelar">Cancelar</button>
       <button type="submit" class="btn-primario">Guardar</button>
     </div>
   </form>

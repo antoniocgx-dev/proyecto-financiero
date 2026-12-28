@@ -39,6 +39,12 @@ const fechaLarga = f => {
   return `${DIAS_LARGOS[(d.getDay() + 6) % 7]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 };
 const mesDeIso = f => f.slice(0, 7);
+// Versión corta para celdas pequeñas: +$5.7k, −$114
+const mxCorto = n => {
+  const a = Math.abs(n || 0);
+  const txt = a >= 1000 ? `${(a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '')}k` : `${Math.round(a)}`;
+  return `${n < 0 ? '−' : '+'}$${txt}`;
+};
 const ultimoDia = (anio, mes) => new Date(anio, mes + 1, 0).getDate();
 
 /* ---------- Estado ---------- */
@@ -81,6 +87,9 @@ function normalizar(d) {
     : CAT_GASTO_DEF.slice();
   return {
     nombre: String(d.nombre || '').trim().slice(0, 40),
+    ajustes: (Array.isArray(d.ajustes) ? d.ajustes : [])
+      .filter(a => a && esFecha(a.fecha) && Number.isFinite(Number(a.monto)) && Number(a.monto) !== 0)
+      .map(a => ({ id: String(a.id || idNuevo()), fecha: a.fecha, monto: Math.round(Number(a.monto) * 100) / 100 })),
     capitalInicial: numDef(d.capitalInicial, 0),
     movimientos,
     recurrentes: Array.isArray(d.recurrentes) ? d.recurrentes : [],
@@ -107,20 +116,34 @@ function sumas(desde, hasta, tipo = null) {
   return total;
 }
 
+// Ajustes de capital (editar capital total): cambian el saldo desde su fecha,
+// pero no son ingresos ni gastos, así que no alteran semanas, meses ni resúmenes.
+function ajustesHasta(f) {
+  let total = 0;
+  for (const a of estado.ajustes) if (a.fecha <= f) total += a.monto;
+  return total;
+}
+
+function ajusteDia(f) {
+  let total = 0;
+  for (const a of estado.ajustes) if (a.fecha === f) total += a.monto;
+  return total;
+}
+
 // Capital al cierre del día f
 function saldoAl(f) {
-  return estado.capitalInicial + sumas(INICIO_TIEMPO, f, 'ingreso') - sumas(INICIO_TIEMPO, f, 'gasto');
+  return estado.capitalInicial + sumas(INICIO_TIEMPO, f, 'ingreso') - sumas(INICIO_TIEMPO, f, 'gasto') + ajustesHasta(f);
 }
 
 function netoDia(f) {
   return sumas(f, f, 'ingreso') - sumas(f, f, 'gasto');
 }
 
-// Cambio del capital en el día f, respecto al cierre del día anterior
+// Ganancia real del día f (solo movimientos; el ajuste de capital no cuenta)
 function deltaDia(f) {
   const prev = saldoAl(sumarDias(f, -1));
   const cur = saldoAl(f);
-  const diff = cur - prev;
+  const diff = netoDia(f);
   return { diff, cur, prev, pct: prev !== 0 ? (diff / Math.abs(prev)) * 100 : null };
 }
 
@@ -393,7 +416,7 @@ function renderGrafica() {
   const valores = [];
   let saldo = saldoAl(sumarDias(ini, -1));
   for (const f of rango(ini, fin)) {
-    saldo += netoDia(f);
+    saldo += netoDia(f) + ajusteDia(f);
     etiquetas.push(dias > 90 ? MESES[desdeIso(f).getMonth()].slice(0, 3) : `${desdeIso(f).getDate()}/${desdeIso(f).getMonth() + 1}`);
     valores.push(Math.round(saldo * 100) / 100);
   }
@@ -467,12 +490,21 @@ function renderCalendario() {
       <button class="dia-cal ${clase}${f === h ? ' hoy' : ''}" data-fecha="${f}" aria-label="${fechaLarga(f)}">
         <span class="num">${d}</span>
         ${hayMov
-          ? `<span class="neto ${neto >= 0 ? 'pos' : 'neg'}">${neto >= 0 ? '+' : '−'}${mx(Math.abs(neto))}</span>`
+          ? `<span class="neto ${neto >= 0 ? 'pos' : 'neg'}">${mxCorto(neto)}</span>`
           : '<span class="neto">·</span>'}
         <span class="ref">${gas > 0 ? '−' + mx(gas) + ' gasto' : ''}</span>
       </button>`;
   }
   $('cal-rejilla').innerHTML = html;
+
+  // Resumen del mes mostrado
+  const { ini, fin } = periodoMes(anio, mes);
+  const ingMes = sumas(ini, fin, 'ingreso');
+  const gasMes = sumas(ini, fin, 'gasto');
+  $('cal-resumen').innerHTML = `
+    <span class="chip ing">Ingresos <b>${mx(ingMes)}</b></span>
+    <span class="chip gas">Gastos <b>${mx(gasMes)}</b></span>
+    <span class="chip ${ingMes - gasMes >= 0 ? 'ing' : 'gas'}">Neto <b>${mx(ingMes - gasMes)}</b></span>`;
 }
 
 /* ---------- Semana ---------- */
@@ -683,7 +715,20 @@ function renderPanelDia() {
               <button class="borrar" data-borrar="${m.id}" aria-label="Borrar movimiento">×</button>
             </div>
           </div>`).join('')
-      : '<p class="vacio">Sin movimientos en este día.</p>'}`;
+      : '<p class="vacio">Sin movimientos en este día.</p>'}
+    ${estado.ajustes.some(a => a.fecha === f) ? `
+      <h3>Ajustes de capital</h3>
+      ${estado.ajustes.filter(a => a.fecha === f).map(a => `
+        <div class="mov-fila">
+          <div>
+            <span>Capital editado</span>
+            <small>No cuenta como ingreso ni gasto</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="monto">${a.monto >= 0 ? '+' : '−'}${mx2(Math.abs(a.monto))}</span>
+            <button class="borrar" data-borrar-ajuste="${a.id}" aria-label="Borrar ajuste">×</button>
+          </div>
+        </div>`).join('')}` : ''}`;
 }
 
 /* ---------- Movimientos ---------- */
@@ -753,6 +798,45 @@ function borrarMovimiento(id) {
   guardar();
   renderTodo();
   mostrarToast('Movimiento borrado', { texto: 'Deshacer', fn: () => restaurar(copia) });
+}
+
+/* ---------- Editar capital total ---------- */
+
+function abrirDialogoCapital() {
+  const f = $('form-capital');
+  const hoyIso = hoy();
+  f.total.value = Math.round(saldoAl(hoyIso) * 100) / 100;
+  f.fecha.value = hoyIso;
+  $('dialogo-capital').showModal();
+}
+
+$('btn-capital').addEventListener('click', abrirDialogoCapital);
+$('cap-cancelar').addEventListener('click', () => $('dialogo-capital').close());
+
+$('form-capital').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const objetivo = Math.round(Number(f.total.value) * 100) / 100;
+  const fecha = f.fecha.value;
+  if (!Number.isFinite(objetivo) || !esFecha(fecha)) return;
+  // El ajuste lleva el capital de esa fecha exactamente al valor indicado
+  const ajuste = Math.round((objetivo - saldoAl(fecha)) * 100) / 100;
+  const copia = JSON.stringify(estado);
+  if (ajuste !== 0) {
+    estado.ajustes.push({ id: idNuevo(), fecha, monto: ajuste });
+    guardar();
+  }
+  $('dialogo-capital').close();
+  renderTodo();
+  mostrarToast(ajuste === 0 ? 'Ese ya era tu capital' : 'Capital actualizado', { texto: 'Deshacer', fn: () => restaurar(copia) });
+});
+
+function borrarAjuste(id) {
+  const copia = JSON.stringify(estado);
+  estado.ajustes = estado.ajustes.filter(a => a.id !== id);
+  guardar();
+  renderTodo();
+  mostrarToast('Ajuste borrado', { texto: 'Deshacer', fn: () => restaurar(copia) });
 }
 
 /* ---------- Ajustes ---------- */
@@ -934,6 +1018,8 @@ $('res-sig').addEventListener('click', () => moverResumen(1));
 $('cerrar-dia').addEventListener('click', cerrarPanelDia);
 $('contenido-dia').addEventListener('click', e => {
   if (e.target.closest('#dia-agregar')) { abrirDialogoMov(fechaAbierta); return; }
+  const ba = e.target.closest('button[data-borrar-ajuste]');
+  if (ba) { borrarAjuste(ba.dataset.borrarAjuste); return; }
   const b = e.target.closest('button[data-borrar]');
   if (b) borrarMovimiento(b.dataset.borrar);
 });
