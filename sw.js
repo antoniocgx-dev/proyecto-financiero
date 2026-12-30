@@ -1,7 +1,7 @@
 // Service worker: permite usar el libro de caja sin conexión y recibir versiones nuevas.
 // Mismo origen: red primero (así llegan los cambios), y copia guardada si no hay red.
 // Fuentes y CDN (Chart.js): se sirven desde caché y se actualizan en segundo plano.
-const VERSION = 'cofre-v2-0';
+const VERSION = 'cofre-v2-1';
 const SHELL = [
   './',
   './index.html',

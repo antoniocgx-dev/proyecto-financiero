@@ -90,6 +90,16 @@ function normalizar(d) {
     ajustes: (Array.isArray(d.ajustes) ? d.ajustes : [])
       .filter(a => a && esFecha(a.fecha) && Number.isFinite(Number(a.monto)) && Number(a.monto) !== 0)
       .map(a => ({ id: String(a.id || idNuevo()), fecha: a.fecha, monto: Math.round(Number(a.monto) * 100) / 100 })),
+    planeados: (Array.isArray(d.planeados) ? d.planeados : [])
+      .filter(p => p && typeof p.nombre === 'string' && p.nombre.trim() && Number(p.monto) > 0 && esFecha(p.fecha))
+      .map(p => ({
+        id: String(p.id || idNuevo()),
+        nombre: p.nombre.trim().slice(0, 60),
+        monto: Math.round(Number(p.monto) * 100) / 100,
+        fecha: p.fecha,
+        categoria: String(p.categoria || 'Otros').slice(0, 30)
+      })),
+    reserva: Math.max(0, numDef(d.reserva, 0)),
     capitalInicial: numDef(d.capitalInicial, 0),
     movimientos,
     recurrentes: Array.isArray(d.recurrentes) ? d.recurrentes : [],
@@ -303,10 +313,11 @@ $('form-nombre').addEventListener('submit', e => {
 
 function renderVista() {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('activa', b.dataset.vista === vista));
-  ['panel', 'calendario', 'semana', 'resumen'].forEach(v => { $(`v-${v}`).hidden = v !== vista; });
+  ['panel', 'calendario', 'semana', 'planes', 'resumen'].forEach(v => { $(`v-${v}`).hidden = v !== vista; });
   if (vista === 'panel') renderPanel();
   if (vista === 'calendario') renderCalendario();
   if (vista === 'semana') renderSemana();
+  if (vista === 'planes') renderPlanes();
   if (vista === 'resumen') renderResumen();
 }
 
@@ -838,6 +849,149 @@ function borrarAjuste(id) {
   renderTodo();
   mostrarToast('Ajuste borrado', { texto: 'Deshacer', fn: () => restaurar(copia) });
 }
+
+/* ---------- Planes: gastos futuros (no tocan el capital real) ---------- */
+
+function renderPlanes() {
+  const h = hoy();
+  const base = saldoAl(h);
+  const reserva = estado.reserva || 0;
+  const lista = [...estado.planeados].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
+
+  const form = $('form-plan');
+  if (!form.elements.categoria.options.length) {
+    form.elements.categoria.innerHTML = estado.catGasto.map(c => `<option value="${escapar(c)}">${escapar(c)}</option>`).join('');
+  }
+  if (document.activeElement !== form.elements.reserva) {
+    form.elements.reserva.value = estado.reserva || '';
+  }
+
+  let saldo = base;
+  const puntos = [{ etiqueta: 'Hoy', valor: base }];
+  const filas = lista.map(p => {
+    saldo -= p.monto;
+    puntos.push({ etiqueta: corto(p.fecha), valor: saldo });
+    return { ...p, despues: saldo };
+  });
+
+  $('plan-hoy').textContent = mx(base);
+  $('plan-final').textContent = mx(saldo);
+  $('plan-final').className = `plan-num ${saldo < reserva ? 'rojo' : 'verde'}`;
+  $('plan-aviso-final').textContent = !lista.length
+    ? 'Agrega gastos planeados para ver cómo quedaría tu capital.'
+    : saldo < 0
+      ? 'Con estos gastos quedarías en negativo.'
+      : saldo < reserva
+        ? 'Quedarías por debajo de la reserva que quieres conservar.'
+        : 'Te quedarías por encima de tu reserva.';
+
+  $('plan-lista').innerHTML = filas.length ? filas.map(p => `
+    <li class="plan-fila ${p.fecha < h ? 'vencido' : ''} ${p.despues < reserva ? 'alerta' : ''}">
+      <div>
+        <span class="plan-nombre">${escapar(p.nombre)}</span>
+        <small>${corto(p.fecha)}${p.fecha < h ? ' · vencido' : ''} · ${escapar(p.categoria)}</small>
+      </div>
+      <div class="plan-cifras">
+        <span class="monto gas">−${mx2(p.monto)}</span>
+        <small>queda ${mx(p.despues)}</small>
+      </div>
+      <div class="plan-acciones">
+        <button class="btn-ghost" data-pagar="${p.id}">Ya lo pagué</button>
+        <button class="borrar" data-borrar-plan="${p.id}" aria-label="Borrar gasto planeado">×</button>
+      </div>
+    </li>`).join('') : '<p class="vacio">No tienes gastos planeados.</p>';
+
+  if (typeof Chart === 'undefined') return;
+  if (graficas.plan) graficas.plan.destroy();
+  graficas.plan = new Chart($('plan-grafica'), {
+    type: 'line',
+    data: {
+      labels: puntos.map(x => x.etiqueta),
+      datasets: [{
+        data: puntos.map(x => Math.round(x.valor * 100) / 100),
+        borderColor: '#d7ff3f',
+        backgroundColor: 'rgba(215, 255, 63, 0.12)',
+        fill: true,
+        stepped: true,
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#d7ff3f'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${mx(c.parsed.y)}` } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: '#8e8ea3' } },
+        y: { grid: { color: 'rgba(170, 170, 190, 0.08)' }, ticks: { color: '#8e8ea3', callback: v => mx(v) } }
+      }
+    }
+  });
+}
+
+$('form-plan').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target;
+  const nombre = f.nombre.value.trim();
+  const monto = Math.round(Number(f.monto.value) * 100) / 100;
+  const fecha = f.fecha.value;
+  if (!nombre || !(monto > 0) || !esFecha(fecha)) return;
+  estado.planeados.push({
+    id: idNuevo(),
+    nombre: nombre.slice(0, 60),
+    monto,
+    fecha,
+    categoria: f.categoria.value || 'Otros'
+  });
+  guardar();
+  f.nombre.value = '';
+  f.monto.value = '';
+  f.fecha.value = '';
+  renderTodo();
+});
+
+$('form-plan').elements.reserva.addEventListener('change', e => {
+  estado.reserva = Math.max(0, numDef(e.target.value, 0));
+  guardar();
+  renderTodo();
+});
+
+$('plan-lista').addEventListener('click', e => {
+  const pagar = e.target.closest('button[data-pagar]');
+  const borrar = e.target.closest('button[data-borrar-plan]');
+  if (!pagar && !borrar) return;
+  const copia = JSON.stringify(estado);
+
+  if (pagar) {
+    const p = estado.planeados.find(x => x.id === pagar.dataset.pagar);
+    if (!p) return;
+    // Se registra como gasto real; si la fecha prevista ya pasó, queda en esa fecha; si es futura, hoy
+    const h = hoy();
+    estado.movimientos.push({
+      id: idNuevo(),
+      fecha: p.fecha > h ? h : p.fecha,
+      tipo: 'gasto',
+      monto: p.monto,
+      categoria: p.categoria || 'Otros',
+      nota: p.nombre,
+      recKey: null
+    });
+    estado.planeados = estado.planeados.filter(x => x.id !== p.id);
+    guardar();
+    renderTodo();
+    mostrarToast('Registrado como gasto real', { texto: 'Deshacer', fn: () => restaurar(copia) });
+    return;
+  }
+
+  estado.planeados = estado.planeados.filter(x => x.id !== borrar.dataset.borrarPlan);
+  guardar();
+  renderTodo();
+  mostrarToast('Gasto planeado borrado', { texto: 'Deshacer', fn: () => restaurar(copia) });
+});
 
 /* ---------- Ajustes ---------- */
 

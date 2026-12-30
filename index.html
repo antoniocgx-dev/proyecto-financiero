@@ -44,6 +44,7 @@
       <button class="tab activa" data-vista="panel">Panel</button>
       <button class="tab" data-vista="calendario">Calendario</button>
       <button class="tab" data-vista="semana">Semana</button>
+      <button class="tab" data-vista="planes">Planes</button>
       <button class="tab" data-vista="resumen">Resumen</button>
     </nav>
 
@@ -155,6 +156,61 @@
       <div class="card">
         <div class="cab-tarjeta"><h2>Calor del gasto</h2><span class="nota-chica">Se enciende al acercarte al límite semanal</span></div>
         <div id="sem-calor" class="calor"></div>
+      </div>
+    </section>
+
+    <!-- PLANES: gastos futuros. No tocan el capital real. -->
+    <section id="v-planes" class="vista" hidden>
+      <div class="card plan-cabecera">
+        <div>
+          <p class="etiqueta">Capital hoy</p>
+          <strong id="plan-hoy" class="plan-num"></strong>
+        </div>
+        <div>
+          <p class="etiqueta">Después de tus gastos planeados</p>
+          <strong id="plan-final" class="plan-num"></strong>
+          <small id="plan-aviso-final" class="nota-chica"></small>
+        </div>
+      </div>
+
+      <div class="grid-dos">
+        <div class="card">
+          <div class="cab-tarjeta"><h2>Agregar gasto planeado</h2></div>
+          <form id="form-plan">
+            <label>Qué es
+              <input name="nombre" maxlength="60" required placeholder="Ej. Seguro del coche">
+            </label>
+            <div class="fila">
+              <label>Monto
+                <input name="monto" type="number" min="0.01" step="0.01" required placeholder="0.00">
+              </label>
+              <label>Fecha prevista
+                <input name="fecha" type="date" required>
+              </label>
+            </div>
+            <div class="fila">
+              <label>Categoría
+                <select name="categoria"></select>
+              </label>
+              <label>Reserva mínima que quiero conservar
+                <input name="reserva" type="number" min="0" step="100" placeholder="0">
+              </label>
+            </div>
+            <div class="acciones">
+              <span class="espacio"></span>
+              <button type="submit" class="btn-primario">Agregar</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="cab-tarjeta"><h2>Cómo baja tu capital</h2><span class="nota-chica">Solo gastos planeados</span></div>
+          <div class="lienzo-grafica"><canvas id="plan-grafica"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cab-tarjeta"><h2>Próximos gastos</h2></div>
+        <ul id="plan-lista" class="lista-planes"></ul>
       </div>
     </section>
 

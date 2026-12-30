@@ -767,6 +767,40 @@ form label.check input { width: auto; }
   to   { opacity: 1; transform: none; }
 }
 
+/* ---------- Planes: gastos futuros ---------- */
+.plan-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  padding: 26px 28px;
+  background:
+    radial-gradient(420px 220px at 100% 0%, rgba(215, 255, 63, 0.14), transparent 70%),
+    var(--card);
+}
+.plan-cabecera > div { display: flex; flex-direction: column; gap: 6px; }
+.plan-num { font: 800 clamp(2rem, 4.5vw, 3.2rem) / 1 var(--mono); letter-spacing: -0.04em; }
+.plan-num.verde { color: var(--lima); }
+.plan-num.rojo { color: var(--coral); }
+.lista-planes { list-style: none; margin: 0; padding: 0; }
+.plan-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--linea);
+}
+.plan-fila:last-child { border-bottom: 0; }
+.plan-nombre { display: block; font: 700 1rem var(--sans); }
+.plan-fila small { color: var(--sub); font-size: 0.8rem; }
+.plan-cifras { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.plan-cifras small { font-family: var(--mono); }
+.plan-acciones { display: flex; align-items: center; gap: 8px; }
+.plan-fila.vencido .plan-nombre { color: var(--coral); }
+.plan-fila.alerta .plan-cifras small { color: var(--coral); font-weight: 700; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .barra { position: static; }
@@ -802,7 +836,11 @@ form label.check input { width: auto; }
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     padding: 6px;
   }
-  .tab { padding: 10px 4px; font-size: 0.8rem; flex: 1; text-align: center; }
+  .tab { padding: 10px 2px; font-size: 0.74rem; flex: 1; text-align: center; }
+  .plan-fila { grid-template-columns: minmax(0, 1fr) auto; }
+  .plan-acciones { grid-column: 1 / -1; }
+  .plan-acciones .btn-ghost { flex: 1; }
+  .plan-cabecera { padding: 20px; }
 
   .capital { min-height: 0; padding: 22px; }
   .stats { grid-template-columns: 1fr; }
